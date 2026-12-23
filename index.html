@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard de Vibraciones Mecánicas — HPS8 (HPS-B35K-001)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            slateDark: '#0B1120',
+            cardDark: '#131C31',
+            borderDark: '#1E293B',
+            tealAccent: '#14B8A6',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B1120;
+      color: #E2E8F0;
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom scrollbar for dark industrial look */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .tab-active {
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.2), rgba(14, 165, 233, 0.15));
+      border-color: #14B8A6;
+      color: #5EEAD4;
+    }
+    .glass-card {
+      background: rgba(19, 28, 49, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid #1E293B;
+    }
+    .glow-amber { box-shadow: 0 0 24px -6px rgba(245, 158, 11, 0.35); }
+    .glow-emerald { box-shadow: 0 0 24px -6px rgba(16, 185, 129, 0.25); }
+    .glow-teal { box-shadow: 0 0 24px -6px rgba(20, 184, 166, 0.25); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-500/30 selection:text-teal-200">
+
+  <!-- ===================================================================== -->
+  <!-- TOP HEADER & EQUIPMENT METADATA                                       -->
+  <!-- ===================================================================== -->
+  <header class="border-b border-slate-800 bg-[#0F172A]/90 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-500 to-sky-600 flex items-center justify-center shadow-lg shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3l3-7 4 14 3-7h5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight">
+                HORIZONTAL PUMP SYSTEM 8 (HPS8)
+              </h1>
+              <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-slate-800 text-teal-300 border border-slate-700">
+                TAG: HPS-B35K-001
+              </span>
+              <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/40 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                CONDICIÓN: PRECAUCIÓN
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Bretaña – Lote 95 &nbsp;|&nbsp; Inspección: <span class="text-slate-200 font-medium">21/12/2026</span> &nbsp;|&nbsp; Analizador: <span class="text-slate-200 font-medium">SKF CMXA80 - Microlog Analyzer</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Responsible Personnel Badges -->
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5">
+            <span class="text-slate-500 block">Elaborado por</span>
+            <span class="text-slate-200 font-semibold">Joseph Huerta Fajardo</span>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5">
+            <span class="text-slate-500 block">Revisado por</span>
+            <span class="text-slate-200 font-semibold">Dennis Roldan Silva</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 mt-4 pt-3 border-t border-slate-800/80" aria-label="Navegación del Dashboard">
+        <button data-tab="resumen" class="tab-btn tab-active px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:bg-slate-800/70 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          Resumen y Semáforo
+        </button>
+        <button data-tab="graficos" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:bg-slate-800/70 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Gráficos Estadísticos
+        </button>
+        <button data-tab="calculadora" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:bg-slate-800/70 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Calculadora de Probabilidad
+        </button>
+        <button data-tab="diagnostico" class="tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-transparent text-slate-300 hover:bg-slate-800/70 transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Diagnóstico y Recomendaciones
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: RESUMEN Y SEMÁFORO                                           -->
+    <!-- =================================================================== -->
+    <section id="tab-resumen" class="tab-panel space-y-6">
+
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="glass-card rounded-2xl p-4 glow-teal">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Variables</span>
+            <span class="p-1.5 rounded-lg bg-teal-500/10 text-teal-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2 1 3 3 3h10c2 0 3-1 3-3V7c0-2-1-3-3-3H7C5 4 4 5 4 7z"/></svg>
+            </span>
+          </div>
+          <div class="text-3xl font-extrabold text-white mt-2">32</div>
+          <p class="text-xs text-slate-400 mt-1">Puntos M1–M2, 3–4, 5–10</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 glow-emerald border-emerald-500/30">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-emerald-400 uppercase tracking-wider">En Normal</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="text-3xl font-extrabold text-emerald-400 mt-2">31</div>
+          <p class="text-xs text-emerald-300/80 mt-1 font-medium">96.9% del total monitoreado</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 glow-amber border-amber-500/40">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-amber-400 uppercase tracking-wider">En Precaución</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          </div>
+          <div class="text-3xl font-extrabold text-amber-400 mt-2">1</div>
+          <p class="text-xs text-amber-300/90 mt-1 font-medium">1EH = 4.32 gE (Lím: 4.00 gE)</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-slate-700/80">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-rose-400 uppercase tracking-wider">En Acción</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/60"></span>
+          </div>
+          <div class="text-3xl font-extrabold text-slate-100 mt-2">0</div>
+          <p class="text-xs text-slate-400 mt-1">Sin alarmas críticas activas</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 bg-gradient-to-br from-amber-500/15 to-slate-900 border-amber-500/40">
+          <span class="text-xs font-medium text-amber-300 uppercase tracking-wider">Condición General</span>
+          <div class="text-2xl font-extrabold text-amber-400 mt-2 tracking-wide">PRECAUCIÓN</div>
+          <p class="text-xs text-slate-300 mt-1">Monitoreo en motor Lado Vent.</p>
+        </div>
+      </div>
+
+      <!-- Technical Specs Strip -->
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-teal-400 mb-3">Ficha Técnica del Tren de Bombeo</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800">
+            <div class="font-bold text-white mb-1">Motor Eléctrico — SIEMENS</div>
+            <div class="text-slate-400 space-y-0.5">
+              <p>Frame: <span class="text-slate-200">5810S</span> | Potencia: <span class="text-slate-200">1500 HP</span></p>
+              <p>Voltaje/Corriente: <span class="text-slate-200">4160 V / 180 A</span> | <span class="text-slate-200">3576 RPM</span></p>
+              <p>NS: <span class="text-slate-200">3090002951-10</span> | Aisl.: <span class="text-slate-200">F</span> | Rod.: <span class="text-slate-200">75BC03J3</span></p>
+            </div>
+          </div>
+          <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800">
+            <div class="font-bold text-white mb-1">Cámara de Empuje — BAKER HUGHES</div>
+            <div class="text-slate-400 space-y-0.5">
+              <p>Modelo: <span class="text-slate-200">XD</span></p>
+              <p>Número de Serie (NS): <span class="text-slate-200">16086272</span></p>
+              <p>Puntos de medición: <span class="text-slate-200">Pt. 3 y Pt. 4</span></p>
+            </div>
+          </div>
+          <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-800">
+            <div class="font-bold text-white mb-1">Bomba Multietapas — BAKER HUGHES</div>
+            <div class="text-slate-400 space-y-0.5">
+              <p>Bomba A: <span class="text-slate-200">Puntos 5, 6 y 7 (VV / VH)</span></p>
+              <p>Bomba B: <span class="text-slate-200">Puntos 8, 9 y 10 (VV / VH)</span></p>
+              <p>Normativa: <span class="text-slate-200">ISO 20816 / SKF Envolvente</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters & Search Toolbar -->
+      <div class="glass-card rounded-2xl p-4 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            <input id="searchInput" type="text" placeholder="Buscar variable (ej. 1EH, 6VH, Temp)..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-900 border border-slate-700 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterComponent" class="px-3 py-2 text-xs sm:text-sm bg-slate-900 border border-slate-700 rounded-xl text-slate-200 focus:outline-none focus:border-teal-500">
+              <option value="ALL">Todos los componentes</option>
+              <option value="Motor">Motor (M1 / M2)</option>
+              <option value="Camara">Cámara de Empuje (3 / 4)</option>
+              <option value="Bomba A">Bomba A (5 – 7)</option>
+              <option value="Bomba B">Bomba B (8 – 10)</option>
+            </select>
+
+            <select id="filterUnit" class="px-3 py-2 text-xs sm:text-sm bg-slate-900 border border-slate-700 rounded-xl text-slate-200 focus:outline-none focus:border-teal-500">
+              <option value="ALL">Todas las unidades</option>
+              <option value="mm/s">Velocidad (mm/s)</option>
+              <option value="gE">Envolvente (gE)</option>
+              <option value="°C">Temperatura (°C)</option>
+            </select>
+
+            <select id="filterStatus" class="px-3 py-2 text-xs sm:text-sm bg-slate-900 border border-slate-700 rounded-xl text-slate-200 focus:outline-none focus:border-teal-500">
+              <option value="ALL">Todos los estados</option>
+              <option value="NORMAL">NORMAL</option>
+              <option value="PRECAUCIÓN">PRECAUCIÓN</option>
+              <option value="ACCIÓN">ACCIÓN</option>
+            </select>
+
+            <span id="tableCountBadge" class="text-xs font-medium text-teal-300 bg-teal-500/10 border border-teal-500/20 px-2.5 py-2 rounded-xl">
+              32 / 32 variables
+            </span>
+          </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+                <th class="py-3 px-3">Variable</th>
+                <th class="py-3 px-3">Componente</th>
+                <th class="py-3 px-3 text-center">Unidad</th>
+                <th class="py-3 px-3 text-right">Último</th>
+                <th class="py-3 px-3 text-right">Media (μ)</th>
+                <th class="py-3 px-3 text-right">Desv. (σ)</th>
+                <th class="py-3 px-3 text-right">Lím. Prec.</th>
+                <th class="py-3 px-3 text-right">Lím. Acc.</th>
+                <th class="py-3 px-3 min-w-[140px]">% vs Lím. Prec.</th>
+                <th class="py-3 px-3 text-center">Estado</th>
+                <th class="py-3 px-3 text-right">Prob. Acum.</th>
+                <th class="py-3 px-3 text-right">Prob. Anom.</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody" class="divide-y divide-slate-800/70 text-xs sm:text-sm">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: GRÁFICOS ESTADÍSTICOS (Chart.js)                             -->
+    <!-- =================================================================== -->
+    <section id="tab-graficos" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Envelope (gE) Chart -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Envolvente de Aceleración (gE)</h3>
+              <p class="text-xs text-slate-400">Último valor vs Media (μ) vs Límites Efectivos SKF</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 font-semibold">1EH en Precaución</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartGe"></canvas>
+          </div>
+        </div>
+
+        <!-- Temperatures (°C) Chart -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Temperaturas de Rodamientos (°C)</h3>
+              <p class="text-xs text-slate-400">Motor (Temp 1–2) y Cámara de Empuje (Temp 3–4)</p>
+            </div>
+            <span class="px-2.5 py-1 text-xs rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Todas Normales</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartTemp"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Velocity (mm/s) Full Width Chart -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-white">Velocidad Global de Vibración (mm/s)</h3>
+            <p class="text-xs text-slate-400">Comparación de los 24 puntos en velocidad: Último vs Media (μ) vs Límite Efectivo de Precaución vs Acción</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-400"></span>Último</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-500/70"></span>Media μ</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400"></span>Lím. Prec.</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-500"></span>Lím. Acc.</span>
+          </div>
+        </div>
+        <div class="relative h-96">
+          <canvas id="chartVel"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: CALCULADORA DE PROBABILIDAD                                  -->
+    <!-- =================================================================== -->
+    <section id="tab-calculadora" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Input Panel -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-5">
+          <div>
+            <h3 class="text-lg font-bold text-white">Simulador de Probabilidad Normal</h3>
+            <p class="text-xs text-slate-400 mt-1">
+              Selecciona una variable, ingresa un nuevo valor medido y calcula instantáneamente la distribución normal acumulada <span class="text-teal-300 font-mono">P(X ≤ x)</span> mediante la función de error (<span class="text-teal-300 font-mono">erf</span>).
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="calcVarSelect" class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Variable a evaluar</label>
+              <select id="calcVarSelect" class="w-full px-3.5 py-2.5 text-sm bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-teal-500">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <div>
+              <label for="calcValueInput" class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
+                Nuevo valor medido (<span id="calcUnitLabel" class="text-teal-400">gE</span>)
+              </label>
+              <input id="calcValueInput" type="number" step="0.01" class="w-full px-3.5 py-2.5 text-lg font-bold bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-teal-500" />
+            </div>
+
+            <!-- Selected Variable Reference Stats -->
+            <div class="grid grid-cols-2 gap-3 pt-2 text-xs">
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-500 block">Media Histórica (μ)</span>
+                <span id="calcMu" class="text-slate-100 font-bold text-sm">—</span>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <span class="text-slate-500 block">Desv. Estándar (σ)</span>
+                <span id="calcSigma" class="text-slate-100 font-bold text-sm">—</span>
+              </div>
+              <div class="bg-slate-900/80 border border-amber-500/20 rounded-xl p-3">
+                <span class="text-amber-400/80 block">Lím. Precaución Ef.</span>
+                <span id="calcLimPrec" class="text-amber-400 font-bold text-sm">—</span>
+              </div>
+              <div class="bg-slate-900/80 border border-rose-500/20 rounded-xl p-3">
+                <span class="text-rose-400/80 block">Lím. Acción Ef.</span>
+                <span id="calcLimAcc" class="text-rose-400 font-bold text-sm">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output & Gauge Panel -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 flex flex-col justify-between space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Resultado del Semáforo Operativo</span>
+              <div id="calcStatusBadge" class="mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-extrabold border">
+                —
+              </div>
+            </div>
+            <div class="text-left sm:text-right">
+              <span class="text-xs text-slate-400 block">Z-Score estandarizado</span>
+              <span id="calcZScore" class="text-2xl font-mono font-bold text-teal-400">—</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+              <span class="text-xs text-slate-400 uppercase tracking-wider block">Prob. Acumulada P(X ≤ x)</span>
+              <div id="calcProbCum" class="text-3xl font-extrabold text-sky-400 mt-1">—</div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full mt-3 overflow-hidden">
+                <div id="calcProbCumBar" class="h-full bg-gradient-to-r from-sky-500 to-teal-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+              <span class="text-xs text-slate-400 uppercase tracking-wider block">Prob. de Anomalía P(X &gt; x)</span>
+              <div id="calcProbAnom" class="text-3xl font-extrabold text-amber-400 mt-1">—</div>
+              <div class="w-full h-2.5 bg-slate-800 rounded-full mt-3 overflow-hidden">
+                <div id="calcProbAnomBar" class="h-full bg-gradient-to-r from-amber-500 to-rose-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interpretation Note -->
+          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 text-xs text-slate-300 leading-relaxed">
+            <span class="font-bold text-teal-400">Interpretación:</span>
+            <span id="calcInterpretation">Ingresa un valor para evaluar su posición respecto al comportamiento histórico del equipo.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: DIAGNÓSTICO Y RECOMENDACIONES                                -->
+    <!-- =================================================================== -->
+    <section id="tab-diagnostico" class="tab-panel hidden space-y-6">
+      <!-- Maintenance History Banner -->
+      <div class="glass-card rounded-2xl p-5 border-l-4 border-teal-500">
+        <h3 class="text-sm font-bold text-teal-400 uppercase tracking-wider mb-3">Historial de Mantenimiento Relevante</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="flex items-start gap-3 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+            <span class="px-2 py-1 text-xs font-mono font-bold bg-teal-500/15 text-teal-300 rounded-lg shrink-0">24/05/2026</span>
+            <p class="text-slate-300">Cambio de aceite en la cámara de empuje (Baker Hughes XD).</p>
+          </div>
+          <div class="flex items-start gap-3 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+            <span class="px-2 py-1 text-xs font-mono font-bold bg-teal-500/15 text-teal-300 rounded-lg shrink-0">12/11/2026</span>
+            <p class="text-slate-300">Lubricación de rodamientos del motor eléctrico Siemens 1500 HP.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Component Diagnostics Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-5 border-t-4 border-amber-500 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-white">Motor Eléctrico</h4>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">PRECAUCIÓN</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <strong>1EH en precaución</strong> (pico <span class="text-amber-300 font-semibold">5.33 gE</span> reportado en diagnóstico, último registro <span class="text-amber-300 font-semibold">4.32 gE</span>). Se observa incremento en dirección vertical lado acople por <strong>pata coja</strong> e influencia de frecuencia de línea (<strong>2FL y armónicos</strong>), acompañado de un ligero incremento en temperaturas de rodamientos y bobinado.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border-t-4 border-sky-500 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-white">Cámara de Empuje</h4>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">OBSERVACIÓN</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            Los espectros de envolvente muestran <strong>pico 1X y armónicos</strong> (indicio de holgura/desgaste). Se detectaron <strong>residuos en la zona del sello mecánico</strong> y el <strong>oil cooler</strong> presenta un ruido audible superior al normal.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border-t-4 border-teal-500 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-white">Bomba A</h4>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-400 border border-teal-500/30">SEGUIMIENTO</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            El <strong>Punto N°06</strong> mantiene valores elevados en dirección horizontal (<strong>6VH = 4.59 mm/s</strong> en tabla estadística, <span class="text-teal-300 font-semibold">5.50 mm/s</span> mencionado en diagnóstico). Requiere verificación de soportes y alineamiento.
+          </p>
+        </div>
+      </div>
+
+      <!-- Actionable Recommendations -->
+      <div class="glass-card rounded-2xl p-6">
+        <h3 class="text-base font-bold text-white mb-4">Plan de Recomendaciones Técnicas</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm">
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 font-bold text-xs flex items-center justify-center shrink-0">1</span>
+            <p class="text-slate-200">Verificar ajuste de <strong>pernos de anclaje</strong> del motor eléctrico (corrección de pata coja).</p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-teal-500/20 text-teal-400 font-bold text-xs flex items-center justify-center shrink-0">2</span>
+            <p class="text-slate-200">Verificar ajuste y <strong>alineamiento de soportes</strong> de la bomba A.</p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0">3</span>
+            <p class="text-slate-200">Ejecutar <strong>limpieza de filtros de aire</strong> del motor eléctrico.</p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-400 font-bold text-xs flex items-center justify-center shrink-0">4</span>
+            <p class="text-slate-200">Inspección del <strong>sistema de lubricación de la cámara de empuje</strong> (filtro desecante, sellos y tapas).</p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-teal-500/20 text-teal-400 font-bold text-xs flex items-center justify-center shrink-0">5</span>
+            <p class="text-slate-200">Realizar <strong>limpieza de zona del sello mecánico</strong> de las bombas.</p>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/70 border border-slate-800">
+            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">6</span>
+            <p class="text-slate-200">Continuar <strong>análisis de aceite</strong> según programación establecida.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-8">
+    Dashboard generado a partir del reporte <em>09. Reporte de condicion de vibraciones mecanicas HPS8 - Analisis de vibraciones.xlsx</em> &bull; HPS-B35K-001 &bull; Bretaña – Lote 95
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: DATA, FILTERING, CHARTS & PROBABILITY CALCULATOR          -->
+  <!-- ===================================================================== -->
+  <script>
+    // Exact dataset from Excel report (32 variables)
+    const vibrationData = [
+      { v: "1VH",    comp: "Motor",    unit: "mm/s", last: 0.46,  mu: 0.86,  sigma: 0.18, limP: 1.21,  limA: 1.39,  status: "NORMAL",     pAcum: 1.2,  pAnom: 98.8 },
+      { v: "1EH",    comp: "Motor",    unit: "gE",   last: 4.32,  mu: 4.60,  sigma: 0.92, limP: 4.00,  limA: 7.35,  status: "PRECAUCIÓN", pAcum: 38.2, pAnom: 61.8 },
+      { v: "1VV",    comp: "Motor",    unit: "mm/s", last: 0.81,  mu: 1.04,  sigma: 0.23, limP: 1.50,  limA: 1.73,  status: "NORMAL",     pAcum: 16.1, pAnom: 83.9 },
+      { v: "1VX",    comp: "Motor",    unit: "mm/s", last: 0.81,  mu: 0.76,  sigma: 0.14, limP: 1.05,  limA: 1.19,  status: "NORMAL",     pAcum: 63.2, pAnom: 36.8 },
+      { v: "Temp 1", comp: "Motor",    unit: "°C",   last: 55.00, mu: 48.05, sigma: 7.17, limP: 62.39, limA: 69.56, status: "NORMAL",     pAcum: 83.4, pAnom: 16.6 },
+      { v: "2VH",    comp: "Motor",    unit: "mm/s", last: 1.18,  mu: 0.97,  sigma: 0.15, limP: 1.28,  limA: 1.43,  status: "NORMAL",     pAcum: 91.3, pAnom: 8.7  },
+      { v: "2EH",    comp: "Motor",    unit: "gE",   last: 3.60,  mu: 3.97,  sigma: 0.87, limP: 4.00,  limA: 6.58,  status: "NORMAL",     pAcum: 33.4, pAnom: 66.6 },
+      { v: "2VV",    comp: "Motor",    unit: "mm/s", last: 1.84,  mu: 1.75,  sigma: 0.48, limP: 2.70,  limA: 3.18,  status: "NORMAL",     pAcum: 57.4, pAnom: 42.6 },
+      { v: "2VA",    comp: "Motor",    unit: "mm/s", last: 0.68,  mu: 0.76,  sigma: 0.21, limP: 1.18,  limA: 1.40,  status: "NORMAL",     pAcum: 35.8, pAnom: 64.2 },
+      { v: "Temp 2", comp: "Motor",    unit: "°C",   last: 58.00, mu: 49.18, sigma: 7.27, limP: 63.71, limA: 70.98, status: "NORMAL",     pAcum: 88.8, pAnom: 11.2 },
+      { v: "3VH",    comp: "Camara",   unit: "mm/s", last: 1.89,  mu: 2.15,  sigma: 0.18, limP: 2.51,  limA: 2.69,  status: "NORMAL",     pAcum: 7.4,  pAnom: 92.6 },
+      { v: "3EH",    comp: "Camara",   unit: "gE",   last: 0.55,  mu: 1.00,  sigma: 0.26, limP: 1.52,  limA: 1.77,  status: "NORMAL",     pAcum: 4.0,  pAnom: 96.0 },
+      { v: "3VV",    comp: "Camara",   unit: "mm/s", last: 1.20,  mu: 1.44,  sigma: 0.29, limP: 2.02,  limA: 2.31,  status: "NORMAL",     pAcum: 20.6, pAnom: 79.4 },
+      { v: "3VX",    comp: "Camara",   unit: "mm/s", last: 1.39,  mu: 1.62,  sigma: 0.23, limP: 2.08,  limA: 2.31,  status: "NORMAL",     pAcum: 15.6, pAnom: 84.4 },
+      { v: "Temp 3", comp: "Camara",   unit: "°C",   last: 63.00, mu: 63.13, sigma: 3.14, limP: 69.41, limA: 72.55, status: "NORMAL",     pAcum: 48.4, pAnom: 51.6 },
+      { v: "4VH",    comp: "Camara",   unit: "mm/s", last: 1.53,  mu: 1.60,  sigma: 0.19, limP: 1.98,  limA: 2.18,  status: "NORMAL",     pAcum: 35.8, pAnom: 64.2 },
+      { v: "4EH",    comp: "Camara",   unit: "gE",   last: 0.90,  mu: 0.99,  sigma: 0.24, limP: 1.46,  limA: 1.70,  status: "NORMAL",     pAcum: 36.1, pAnom: 63.9 },
+      { v: "4VV",    comp: "Camara",   unit: "mm/s", last: 1.04,  mu: 1.41,  sigma: 0.43, limP: 2.28,  limA: 2.72,  status: "NORMAL",     pAcum: 19.6, pAnom: 80.4 },
+      { v: "4VA",    comp: "Camara",   unit: "mm/s", last: 1.38,  mu: 1.63,  sigma: 0.35, limP: 2.32,  limA: 2.66,  status: "NORMAL",     pAcum: 23.6, pAnom: 76.4 },
+      { v: "Temp 4", comp: "Camara",   unit: "°C",   last: 68.00, mu: 67.88, sigma: 4.09, limP: 76.05, limA: 80.14, status: "NORMAL",     pAcum: 51.2, pAnom: 48.8 },
+      { v: "5VV",    comp: "Bomba A",  unit: "mm/s", last: 0.73,  mu: 1.04,  sigma: 0.28, limP: 1.59,  limA: 1.87,  status: "NORMAL",     pAcum: 13.3, pAnom: 86.7 },
+      { v: "5VH",    comp: "Bomba A",  unit: "mm/s", last: 2.57,  mu: 2.79,  sigma: 0.41, limP: 3.61,  limA: 4.02,  status: "NORMAL",     pAcum: 29.7, pAnom: 70.3 },
+      { v: "6VV",    comp: "Bomba A",  unit: "mm/s", last: 0.93,  mu: 1.32,  sigma: 0.48, limP: 2.27,  limA: 2.75,  status: "NORMAL",     pAcum: 20.9, pAnom: 79.1 },
+      { v: "6VH",    comp: "Bomba A",  unit: "mm/s", last: 4.59,  mu: 4.30,  sigma: 1.00, limP: 5.00,  limA: 7.29,  status: "NORMAL",     pAcum: 61.5, pAnom: 38.5 },
+      { v: "7VV",    comp: "Bomba A",  unit: "mm/s", last: 0.93,  mu: 1.34,  sigma: 0.29, limP: 1.92,  limA: 2.20,  status: "NORMAL",     pAcum: 7.4,  pAnom: 92.6 },
+      { v: "7VH",    comp: "Bomba A",  unit: "mm/s", last: 1.07,  mu: 1.90,  sigma: 0.72, limP: 3.35,  limA: 4.07,  status: "NORMAL",     pAcum: 12.4, pAnom: 87.6 },
+      { v: "8VV",    comp: "Bomba B",  unit: "mm/s", last: 1.04,  mu: 1.28,  sigma: 0.22, limP: 1.73,  limA: 1.95,  status: "NORMAL",     pAcum: 14.0, pAnom: 86.0 },
+      { v: "8VH",    comp: "Bomba B",  unit: "mm/s", last: 1.70,  mu: 2.53,  sigma: 0.64, limP: 3.80,  limA: 4.44,  status: "NORMAL",     pAcum: 9.5,  pAnom: 90.5 },
+      { v: "9VV",    comp: "Bomba B",  unit: "mm/s", last: 0.86,  mu: 1.13,  sigma: 0.25, limP: 1.64,  limA: 1.89,  status: "NORMAL",     pAcum: 14.7, pAnom: 85.3 },
+      { v: "9VH",    comp: "Bomba B",  unit: "mm/s", last: 3.05,  mu: 3.38,  sigma: 0.45, limP: 4.28,  limA: 4.74,  status: "NORMAL",     pAcum: 23.3, pAnom: 76.7 },
+      { v: "10VV",   comp: "Bomba B",  unit: "mm/s", last: 1.50,  mu: 1.46,  sigma: 0.75, limP: 2.96,  limA: 3.71,  status: "NORMAL",     pAcum: 52.3, pAnom: 47.7 },
+      { v: "10VH",   comp: "Bomba B",  unit: "mm/s", last: 4.58,  mu: 4.18,  sigma: 0.83, limP: 5.00,  limA: 6.66,  status: "NORMAL",     pAcum: 68.7, pAnom: 31.3 },
+    ];
+
+    // -------------------------------------------------------------------
+    // Tab Navigation
+    // -------------------------------------------------------------------
+    let chartsInitialized = false;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+        btn.classList.add('tab-active');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
+
+        if (target === 'graficos' && !chartsInitialized) {
+          initCharts();
+          chartsInitialized = true;
+        }
+      });
+    });
+
+    // -------------------------------------------------------------------
+    // Table Rendering & Filtering
+    // -------------------------------------------------------------------
+    const tbody = document.getElementById('dataTableBody');
+    const searchInput = document.getElementById('searchInput');
+    const filterComp = document.getElementById('filterComponent');
+    const filterUnit = document.getElementById('filterUnit');
+    const filterStatus = document.getElementById('filterStatus');
+    const countBadge = document.getElementById('tableCountBadge');
+
+    function getStatusBadge(status) {
+      if (status === 'PRECAUCIÓN') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/40"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>PRECAUCIÓN</span>`;
+      }
+      if (status === 'ACCIÓN') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/40"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>ACCIÓN</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>NORMAL</span>`;
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const comp = filterComp.value;
+      const unit = filterUnit.value;
+      const stat = filterStatus.value;
+
+      const filtered = vibrationData.filter(d => {
+        const matchQ = d.v.toLowerCase().includes(q) || d.comp.toLowerCase().includes(q);
+        const matchC = comp === 'ALL' || d.comp === comp;
+        const matchU = unit === 'ALL' || d.unit === unit;
+        const matchS = stat === 'ALL' || d.status === stat;
+        return matchQ && matchC && matchU && matchS;
+      });
+
+      countBadge.textContent = `${filtered.length} / ${vibrationData.length} variables`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-500">No se encontraron variables con los filtros seleccionados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(d => {
+        const pctRaw = (d.last / d.limP) * 100;
+        const pctWidth = Math.min(pctRaw, 100).toFixed(1);
+        let barColor = 'bg-emerald-500';
+        if (pctRaw >= 100) barColor = 'bg-amber-400';
+        else if (pctRaw >= 85) barColor = 'bg-sky-400';
+        if (d.last >= d.limA) barColor = 'bg-rose-500';
+
+        const rowHighlight = d.status === 'PRECAUCIÓN' ? 'bg-amber-500/5 hover:bg-amber-500/10' : 'hover:bg-slate-800/50';
+
+        return `
+          <tr class="${rowHighlight} transition">
+            <td class="py-2.5 px-3 font-bold text-white whitespace-nowrap">${d.v}</td>
+            <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${d.comp === 'Camara' ? 'Cámara Empuje' : d.comp}</td>
+            <td class="py-2.5 px-3 text-center text-slate-300 font-mono text-xs">${d.unit}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${d.status === 'PRECAUCIÓN' ? 'text-amber-400' : 'text-white'}">${d.last.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-300">${d.mu.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-400">${d.sigma.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right text-amber-300/90 font-medium">${d.limP.toFixed(2)}</td>
+            <td class="py-2.5 px-3 text-right text-rose-400/90 font-medium">${d.limA.toFixed(2)}</td>
+            <td class="py-2.5 px-3">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full" style="width: ${pctWidth}%"></div>
+                </div>
+                <span class="text-[11px] font-mono text-slate-300 w-10 text-right">${pctRaw.toFixed(0)}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">${getStatusBadge(d.status)}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-sky-300">${d.pAcum.toFixed(1)}%</td>
+            <td class="py-2.5 px-3 text-right font-mono text-xs text-slate-300">${d.pAnom.toFixed(1)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    [searchInput, filterComp, filterUnit, filterStatus].forEach(el => {
+      el.addEventListener('input', renderTable);
+      el.addEventListener('change', renderTable);
+    });
+    renderTable();
+
+    // -------------------------------------------------------------------
+    // Chart.js Visualizations
+    // -------------------------------------------------------------------
+    function buildComboChart(canvasId, items, unitLabel) {
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      return new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: items.map(d => d.v),
+          datasets: [
+            {
+              label: 'Último Valor',
+              data: items.map(d => d.last),
+              backgroundColor: items.map(d => d.status === 'PRECAUCIÓN' ? 'rgba(245, 158, 11, 0.85)' : 'rgba(20, 184, 166, 0.8)'),
+              borderRadius: 5,
+              order: 3
+            },
+            {
+              label: 'Media (μ)',
+              data: items.map(d => d.mu),
+              backgroundColor: 'rgba(14, 165, 233, 0.5)',
+              borderRadius: 5,
+              order: 4
+            },
+            {
+              type: 'line',
+              label: 'Lím. Precaución Ef.',
+              data: items.map(d => d.limP),
+              borderColor: '#F59E0B',
+              backgroundColor: '#F59E0B',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointRadius: 3,
+              tension: 0.15,
+              fill: false,
+              order: 2
+            },
+            {
+              type: 'line',
+              label: 'Lím. Acción Ef.',
+              data: items.map(d => d.limA),
+              borderColor: '#F43F5E',
+              backgroundColor: '#F43F5E',
+              borderWidth: 2,
+              pointRadius: 3,
+              tension: 0.15,
+              fill: false,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: '#CBD5E1', font: { family: 'Inter', size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              titleColor: '#F8FAFC',
+              bodyColor: '#CBD5E1',
+              borderColor: '#334155',
+              borderWidth: 1
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#94A3B8', font: { size: 10 } },
+              grid: { color: 'rgba(30, 41, 59, 0.5)' }
+            },
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: unitLabel, color: '#94A3B8', font: { size: 11 } },
+              ticks: { color: '#94A3B8', font: { size: 10 } },
+              grid: { color: 'rgba(30, 41, 59, 0.7)' }
+            }
+          }
+        }
+      });
+    }
+
+    function initCharts() {
+      buildComboChart('chartGe', vibrationData.filter(d => d.unit === 'gE'), 'Envolvente (gE)');
+      buildComboChart('chartTemp', vibrationData.filter(d => d.unit === '°C'), 'Temperatura (°C)');
+      buildComboChart('chartVel', vibrationData.filter(d => d.unit === 'mm/s'), 'Velocidad (mm/s)');
+    }
+
+    // -------------------------------------------------------------------
+    // Probability Calculator using erf() approximation
+    // -------------------------------------------------------------------
+    function erf(x) {
+      // Abramowitz and Stegun formula 7.1.26
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const a1 =  0.254829592;
+      const a2 = -0.284496736;
+      const a3 =  1.421413741;
+      const a4 = -1.453152027;
+      const a5 =  1.061405429;
+      const p  =  0.3275911;
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    function normalCDF(x, mu, sigma) {
+      if (sigma <= 0) return x >= mu ? 1 : 0;
+      return 0.5 * (1 + erf((x - mu) / (sigma * Math.SQRT2)));
+    }
+
+    const calcSelect = document.getElementById('calcVarSelect');
+    const calcInput = document.getElementById('calcValueInput');
+
+    vibrationData.forEach((d, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = `${d.v} — ${d.comp === 'Camara' ? 'Cámara Empuje' : d.comp} (${d.unit})`;
+      if (d.v === '1EH') opt.selected = true; // Default to the variable in caution
+      calcSelect.appendChild(opt);
+    });
+
+    function updateCalculator(resetValue = false) {
+      const d = vibrationData[Number(calcSelect.value)];
+      if (resetValue) {
+        calcInput.value = d.last.toFixed(2);
+      }
+      const x = parseFloat(calcInput.value);
+      document.getElementById('calcUnitLabel').textContent = d.unit;
+      document.getElementById('calcMu').textContent = `${d.mu.toFixed(2)} ${d.unit}`;
+      document.getElementById('calcSigma').textContent = `${d.sigma.toFixed(2)} ${d.unit}`;
+      document.getElementById('calcLimPrec').textContent = `${d.limP.toFixed(2)} ${d.unit}`;
+      document.getElementById('calcLimAcc').textContent = `${d.limA.toFixed(2)} ${d.unit}`;
+
+      if (isNaN(x)) return;
+
+      const z = (x - d.mu) / d.sigma;
+      const pCum = normalCDF(x, d.mu, d.sigma) * 100;
+      const pAnom = 100 - pCum;
+
+      document.getElementById('calcZScore').textContent = (z >= 0 ? '+' : '') + z.toFixed(2);
+      document.getElementById('calcProbCum').textContent = `${pCum.toFixed(1)}%`;
+      document.getElementById('calcProbCumBar').style.width = `${pCum.toFixed(1)}%`;
+      document.getElementById('calcProbAnom').textContent = `${pAnom.toFixed(1)}%`;
+      document.getElementById('calcProbAnomBar').style.width = `${pAnom.toFixed(1)}%`;
+
+      const badge = document.getElementById('calcStatusBadge');
+      const interp = document.getElementById('calcInterpretation');
+
+      if (x >= d.limA) {
+        badge.className = 'mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-extrabold border bg-rose-500/20 text-rose-400 border-rose-500/50';
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-rose-400 animate-pulse"></span>ACCIÓN (CRÍTICO)`;
+        interp.textContent = `El valor ingresado (${x.toFixed(2)} ${d.unit}) supera el límite efectivo de ACCIÓN (${d.limA.toFixed(2)} ${d.unit}). Se recomienda intervención inmediata y verificación en campo.`;
+      } else if (x >= d.limP) {
+        badge.className = 'mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-extrabold border bg-amber-500/20 text-amber-400 border-amber-500/50';
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>PRECAUCIÓN`;
+        interp.textContent = `El valor ingresado (${x.toFixed(2)} ${d.unit}) se encuentra entre el límite de PRECAUCIÓN (${d.limP.toFixed(2)} ${d.unit}) y el de ACCIÓN (${d.limA.toFixed(2)} ${d.unit}). Mantener en monitoreo cercano.`;
+      } else {
+        badge.className = 'mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-extrabold border bg-emerald-500/15 text-emerald-400 border-emerald-500/40';
+        badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>NORMAL`;
+        interp.textContent = `El valor ingresado (${x.toFixed(2)} ${d.unit}) está por debajo del límite efectivo de PRECAUCIÓN (${d.limP.toFixed(2)} ${d.unit}). El punto opera dentro de su banda normal.`;
+      }
+    }
+
+    calcSelect.addEventListener('change', () => updateCalculator(true));
+    calcInput.addEventListener('input', () => updateCalculator(false));
+    updateCalculator(true);
+  </script>
+</body>
+</html>
